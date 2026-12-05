@@ -258,6 +258,7 @@ export default function AssignTask() {
 
   const validate = () => {
     if (!formData.location && !formData.department) return "Location or Department is required";
+    if (!formData.name.trim()) return "Select a Doer Name before submitting.";
     if (!formData.task_description.trim()) return "Task description is required";
     if (!formData.frequency) return "Frequency is required";
     if (!formData.task_start_date) return "Start date is required";
@@ -328,7 +329,8 @@ export default function AssignTask() {
       if (err.code === "ECONNABORTED" || err.message?.includes("timeout")) {
         setError("Task is being processed. Please verify in a moment.");
       } else {
-        setError(err?.message || "Failed to submit task");
+        const response = err?.response?.data;
+        setError(response?.message || response?.error || "Failed to submit the Housekeeping task.");
       }
     } finally {
       setIsSubmitting(false);
@@ -460,8 +462,9 @@ export default function AssignTask() {
                 id="name-hk" name="name" label="Doer Name"
                 value={formData.name}
                 onChange={handleChange}
+                required
                 loading={loadingInitial}
-                placeholder="Select"
+                placeholder="Select Doer Name"
               >
                 {doerNamesList.map((doer, index) => (
                   <option key={`doer-${index}-${doer}`} value={doer}>{doer}</option>
