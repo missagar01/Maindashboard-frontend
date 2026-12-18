@@ -1,14 +1,17 @@
 "use client"
+import { useState } from "react"
 import { useParams, useNavigate } from "react-router-dom"
-import { CalendarCheck, Wrench, Home, ArrowLeft } from "lucide-react"
+import { CalendarCheck, Wrench, Home, ArrowLeft, FileSpreadsheet, ClipboardList } from "lucide-react"
 import ChecklistAssignTask from "./ChecklistAssignTask"
 import MaintenanceAssignTask from "./MaintenanceTaskAssign"
 import HousekeepingAssignTask from "./HousekeepingAssignTask"
+import CsvTaskUpload from "./CsvTaskUpload"
 import AdminLayout from "../../components/layout/AdminLayout"
 
 export default function AssignTaskForm() {
   const { taskType } = useParams()
   const navigate = useNavigate()
+  const [activeMode, setActiveMode] = useState("form")
 
   const taskTypeConfig = {
     checklist: {
@@ -70,16 +73,47 @@ export default function AssignTaskForm() {
           {/* Task Form Card */}
           <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-200">
             {/* Header */}
-            <div className={`bg-gradient-to-r ${config.color} px-6 py-6`}>
+            <div className={`bg-gradient-to-r ${config.color} px-6 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4`}>
               <div className="flex items-center space-x-3">
                 <IconComponent className="h-8 w-8 text-white" />
                 <h1 className="text-2xl font-bold text-white">{config.name}</h1>
               </div>
+
+              <div className="inline-flex rounded-xl bg-white/15 p-1 backdrop-blur-sm self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => setActiveMode("form")}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+                    activeMode === "form"
+                      ? "bg-white text-gray-900 shadow"
+                      : "text-white hover:bg-white/10"
+                  }`}
+                >
+                  <ClipboardList className="h-4 w-4" />
+                  Manual Form
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveMode("csv")}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+                    activeMode === "csv"
+                      ? "bg-white text-gray-900 shadow"
+                      : "text-white hover:bg-white/10"
+                  }`}
+                >
+                  <FileSpreadsheet className="h-4 w-4" />
+                  CSV Bulk Upload
+                </button>
+              </div>
             </div>
 
-            {/* Form Content */}
+            {/* Content */}
             <div className="p-8">
-              <FormComponent />
+              {activeMode === "csv" ? (
+                <CsvTaskUpload module={taskType} />
+              ) : (
+                <FormComponent />
+              )}
             </div>
           </div>
         </div>

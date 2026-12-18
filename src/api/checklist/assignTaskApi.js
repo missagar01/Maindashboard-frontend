@@ -63,3 +63,53 @@ export const pushAssignTaskApi = async (tasks) => {
     batches: responses.length,
   };
 };
+
+const MODULE_CSV_ENDPOINTS = {
+  checklist: {
+    template: "/api/checklist/assign-task/csv-template",
+    import: "/api/checklist/assign-task/import-csv",
+    filename: "checklist-task-template.csv",
+  },
+  maintenance: {
+    template: "/api/mainatce/maintenance-tasks/csv-template",
+    import: "/api/mainatce/maintenance-tasks/import-csv",
+    filename: "maintenance-task-template.csv",
+  },
+  housekeeping: {
+    template: "/api/housekeeping/assigntask/csv-template",
+    import: "/api/housekeeping/assigntask/import-csv",
+    filename: "housekeeping-task-template.csv",
+  },
+};
+
+export const downloadModuleCsvTemplateApi = async (module = "checklist") => {
+  const cfg = MODULE_CSV_ENDPOINTS[module] || MODULE_CSV_ENDPOINTS.checklist;
+  const res = await axiosInstance.get(cfg.template, {
+    responseType: "blob",
+  });
+  return { blob: res.data, filename: cfg.filename };
+};
+
+export const uploadModuleCsvApi = async ({
+  module = "checklist",
+  file,
+  preview = false,
+  signal,
+}) => {
+  const cfg = MODULE_CSV_ENDPOINTS[module] || MODULE_CSV_ENDPOINTS.checklist;
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("preview", String(preview));
+
+  const res = await axiosInstance.post(
+    `${cfg.import}?preview=${preview ? "true" : "false"}`,
+    formData,
+    {
+      signal,
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    }
+  );
+  return res.data;
+};
